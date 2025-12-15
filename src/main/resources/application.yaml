@@ -1,0 +1,34 @@
+
+
+spring:
+  application:
+    name: http-audit
+
+  datasource:
+    url: jdbc:h2:mem:alarmdb
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+http-audit:
+  enabled: true
+  transaction-id-extractor:
+    method: mdc # mdc, new, custom(주의 하위에서 정의하지 않는 경우 오류발생)
+    mdc-key: requestId
+  excludes-url:
+    - "/**/swagger**"
+    - "/**/actuator/**"
+    - "/**/favicon.ico"
+    - "/**/api-docs/**"
+  blocking-queue:
+    queue-capacity: 10000
+    thread-name-prefix: http-audit-blocking-queue
+    thread-pool-size: 2
+  max-body-size: 1024
+  request-headers:
+    - "accept-encoding"
+    - "accept-language"
+server:
+  port: 8084

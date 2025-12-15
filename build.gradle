@@ -1,0 +1,54 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'develop.x'
+version = '0.0.1-SNAPSHOT'
+description = 'Demo project for Spring Boot'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    // 🌐 Web (Servlet / MVC)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // 🗄️ JDBC
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+
+    // 🧪 H2 (JDBC Driver)
+    runtimeOnly 'com.h2database:h2'
+
+    // 🪑 Session (JDBC 기반)
+    implementation 'org.springframework.boot:spring-boot-starter-session-jdbc'
+
+    // JSON
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
