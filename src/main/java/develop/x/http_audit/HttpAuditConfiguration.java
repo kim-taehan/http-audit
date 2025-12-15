@@ -77,8 +77,8 @@ public class HttpAuditConfiguration {
     public HttpAuditRepository httpAuditRepository(
             NamedParameterJdbcTemplate jdbcTemplate
     ) {
-        return new MemoryHttpAuditRepository();
-//        return new H2HttpAuditRepository(jdbcTemplate);
+//        return new MemoryHttpAuditRepository();
+        return new H2HttpAuditRepository(jdbcTemplate);
     }
 
     @Bean(destroyMethod = "shutdown")

@@ -8,7 +8,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 import java.util.Collection;
-import java.util.List;
+import java.util.Map;
 
 @RequiredArgsConstructor
 public class H2HttpAuditRepository implements HttpAuditRepository{
@@ -40,7 +40,7 @@ public class H2HttpAuditRepository implements HttpAuditRepository{
                     :clientIp,
                     :request_id,
                     :requestContentType,
-                    CAST(:requestHeader AS JSONB),
+                    :requestHeader,
                     :requestBody,
                     :statusCode,
                     :responseContentType,
@@ -72,7 +72,50 @@ public class H2HttpAuditRepository implements HttpAuditRepository{
 
     @Override
     public Collection<HttpAudit> findAll() {
-        return List.of();
+        String sql = """
+        SELECT
+            request_uri,
+            http_method,
+            query_string,
+            client_ip,
+            request_id,
+            request_content_type,
+            request_header,
+            request_body,
+            status_code,
+            response_content_type,
+            response_body,
+            start_time,
+            end_time,
+            elapsed_ms
+        FROM http_audit
+        ORDER BY start_time DESC
+        """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) -> new HttpAudit(
+                rs.getString("request_uri"),
+                rs.getString("http_method"),
+                rs.getString("query_string"),
+                rs.getString("client_ip"),
+                rs.getString("request_id"),
+                rs.getString("request_content_type"),
+                fromJson(rs.getString("request_header")),
+                rs.getString("request_body"),
+                rs.getInt("status_code"),
+                rs.getString("response_content_type"),
+                rs.getString("response_body"),
+                rs.getTimestamp("start_time").toLocalDateTime(),
+                rs.getTimestamp("end_time").toLocalDateTime(),
+                rs.getLong("elapsed_ms")
+        ));
+    }
+
+    private Map fromJson(String json) {
+        try {
+            return objectMapper.readValue(json, Map.class);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private String toJson(Object obj) {

@@ -1,4 +1,4 @@
-CREATE TABLE tb_co_http_audit (
+CREATE TABLE http_audit (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
 
   request_uri VARCHAR(300),

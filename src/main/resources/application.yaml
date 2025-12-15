@@ -1,11 +1,9 @@
-
-
 spring:
   application:
     name: http-audit
 
   datasource:
-    url: jdbc:h2:mem:alarmdb
+    url: jdbc:h2:mem:http_audit;DB_CLOSE_DELAY=-1
     username: sa
     password:
   sql:
